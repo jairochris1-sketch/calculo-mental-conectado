@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Desabilita completamente o dark mode automático do Tailwind v4 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    color-scheme: light;
+  }
+}
+
+:root {
+  color-scheme: light;
+  --blue-primary: #143ba4;
+  --blue-hover: #0f2e85;
+  --blue-dark: #0b246b;
+  --gold: #facc15;
+  /* fundos */
+  --bg-page: #f8fafc;
+  --bg-card: #ffffff;
+}
+
+html,
+body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+/* Input da calculadora — garante foco visível e cursor */
+.calc-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.25);
+}
+
+@keyframes hit-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.72) rotate(-4deg);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06) rotate(-2deg);
+  }
+
+  70% {
+    transform: translateY(0) scale(0.98) rotate(-2deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+}
+
+.animate-hit-pop {
+  animation: hit-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

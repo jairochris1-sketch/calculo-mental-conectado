@@ -1,0 +1,370 @@
+{% extends 'game/base.html' %}
+{% load static %}
+{% block title %}Início — Painel de Treinamento{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block content %}
+<div class="dash-home-content">
+    <!-- HERO BANNER AZUL ROYAL -->
+    <section class="dash-hero">
+        <div class="dash-hero-content">
+            <h1 class="dash-hero-title">Olá, {{ display_name }}!</h1>
+            <p class="dash-hero-sub">
+                Cada dia mais preparado para <span class="dash-hero-gold">conquistar seus objetivos.</span>
+            </p>
+            <p class="dash-hero-desc">
+                Treine sua mente, avance nos desafios e suba no ranking!
+            </p>
+
+            <div class="dash-hero-metrics">
+                <div class="dash-metric">
+                    <span class="dash-metric-icon">⭐</span>
+                    <div>
+                        <span class="dash-metric-label">Seu Nível</span>
+                        <strong class="dash-metric-val">{{ nivel_nome }}</strong>
+                    </div>
+                </div>
+                <div class="dash-metric">
+                    <span class="dash-metric-icon dash-xp-coin">XP</span>
+                    <div>
+                        <span class="dash-metric-label">XP Acumulado</span>
+                        <strong class="dash-metric-val">{{ profile.xp_total }} XP</strong>
+                    </div>
+                </div>
+                <div class="dash-metric">
+                    <span class="dash-metric-icon">📅</span>
+                    <div>
+                        <span class="dash-metric-label">Dias de Estudo</span>
+                        <strong class="dash-metric-val">{{ dias_estudo }} {% if dias_estudo == 1 %}dia{% else %}dias{% endif %}</strong>
+                    </div>
+                </div>
+                <div class="dash-metric">
+                    <span class="dash-metric-icon">🏆</span>
+                    <div>
+                        <span class="dash-metric-label">Recorde Pessoal</span>
+                        <strong class="dash-metric-val">{{ melhor_tempo }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CÉREBRO BRILHANTE + ANEL ORBITAL -->
+        <div class="dash-hero-art" aria-hidden="true">
+            <svg class="dash-brain-svg" viewBox="0 0 220 180" fill="none">
+                <defs>
+                    <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="brainStroke" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#7dd3fc"/>
+                        <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="110" cy="90" r="78" fill="url(#brainGlow)"/>
+                <path d="M108 38C88 38 74 51 72 67C60 70 53 81 55 93C51 105 58 119 71 123C75 134 88 141 102 138C105 138 108 136 108 132V38Z" fill="#0284c7" fill-opacity="0.35" stroke="url(#brainStroke)" stroke-width="3"/>
+                <path d="M112 38C132 38 146 51 148 67C160 70 167 81 165 93C169 105 162 119 149 123C145 134 132 141 118 138C115 138 112 136 112 132V38Z" fill="#0284c7" fill-opacity="0.35" stroke="url(#brainStroke)" stroke-width="3"/>
+                <path d="M95 56C86 58 82 67 86 75M76 90C82 88 89 92 91 99M83 116C90 113 97 116 99 123" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M125 56C134 58 138 67 134 75M144 90C138 88 131 92 129 99M137 116C130 113 123 116 121 123" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round"/>
+                <ellipse cx="110" cy="94" rx="88" ry="26" transform="rotate(-18 110 94)" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-dasharray="190 40 30 20"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- GRID CENTRAL: DESAFIO DO DIA + SEU PROGRESSO -->
+    <section class="dash-mid-grid">
+        <div class="dash-card dash-challenge-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title-wrap">
+                    <span class="dash-card-icon-blue">📅</span>
+                    <h2>Desafio do Dia</h2>
+                </div>
+                <span class="dash-pill-yellow">Novo desafio</span>
+            </div>
+
+            <div class="dash-challenge-body">
+                <div class="dash-challenge-info">
+                    <h3>Sua mente está pronta?</h3>
+                    <p>Resolva uma sequência de cálculos e tente superar seu próprio tempo.</p>
+                    <div class="dash-challenge-xp">
+                        <span>⚡ +100 XP</span>
+                        <div class="dash-mini-line"></div>
+                    </div>
+                    <a href="{% url 'game' 'sobrevivencia' %}" class="dash-btn-yellow">
+                        <span>Começar Desafio</span>
+                        <span>→</span>
+                    </a>
+                </div>
+
+                <div class="dash-trophy-art" aria-hidden="true">
+                    <svg width="108" height="108" viewBox="0 0 120 120" fill="none">
+                        <ellipse cx="60" cy="104" rx="34" ry="7" fill="#e2e8f0"/>
+                        <path d="M36 28H84V52C84 68 73 80 60 80C47 80 36 68 36 52V28Z" fill="#facc15" stroke="#eab308" stroke-width="2"/>
+                        <path d="M36 34H24C20 34 18 38 19 43C21 52 27 58 36 58" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M84 34H96C100 34 102 38 101 43C99 52 93 58 84 58" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+                        <rect x="55" y="80" width="10" height="14" fill="#ca8a04"/>
+                        <rect x="42" y="92" width="36" height="10" rx="3" fill="#334155"/>
+                        <polygon points="60,40 63,48 72,48 65,53 68,61 60,56 52,61 55,53 48,48 57,48" fill="#fef08a"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-card dash-progress-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title-wrap">
+                    <span class="dash-card-icon-blue">📊</span>
+                    <h2>Seu Progresso</h2>
+                </div>
+            </div>
+
+            <div class="dash-progress-body">
+                <div class="dash-donut-wrap">
+                    <svg class="dash-donut-svg" viewBox="0 0 120 120">
+                        <circle class="dash-donut-bg" cx="60" cy="60" r="48"/>
+                        <circle class="dash-donut-fill" cx="60" cy="60" r="48"
+                                stroke-dasharray="301.59"
+                                stroke-dashoffset="{{ progresso_pct|default:0 }}"
+                                data-pct="{{ progresso_pct|default:0 }}"
+                                id="dash-donut-circle"/>
+                    </svg>
+                    <div class="dash-donut-center">
+                        <strong>{{ progresso_pct }}%</strong>
+                        <span>de evolução</span>
+                    </div>
+                </div>
+
+                <div class="dash-next-level">
+                    <div class="dash-next-level-head">
+                        <span class="dash-mini-trophy">🏆</span>
+                        <div>
+                            <span class="dash-next-label">Próximo Nível</span>
+                            <strong class="dash-next-name">{{ proximo_nivel }}</strong>
+                        </div>
+                    </div>
+                    <div class="dash-linear-bar">
+                        <div class="dash-linear-fill" style="width: {{ progresso_pct }}%;"></div>
+                    </div>
+                    <span class="dash-xp-ratio">{{ profile.xp_total }} / {{ meta_xp }} XP</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DIAGNÓSTICO DA BASE MATEMÁTICA & DICAS DE MELHORIA -->
+    <section class="dash-stats-grid" id="diagnostico-base">
+        <!-- Card Esquerdo: Estatísticas por Operação -->
+        <div class="dash-card dash-base-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title-wrap">
+                    <span class="dash-card-icon-blue">📐</span>
+                    <h2>Sua Base Matemática</h2>
+                </div>
+                <span class="dash-precisao-pill">{{ diagnostico.precisao_pct }}% de precisão</span>
+            </div>
+
+            <div class="dash-kpi-strip">
+                <div class="dash-kpi-item">
+                    <span class="dash-kpi-num">{{ diagnostico.total_acertos }}</span>
+                    <span class="dash-kpi-lbl">Acertos</span>
+                </div>
+                <div class="dash-kpi-item">
+                    <span class="dash-kpi-num">{{ diagnostico.tempo_medio }}</span>
+                    <span class="dash-kpi-lbl">Tempo Médio</span>
+                </div>
+                <div class="dash-kpi-item">
+                    <span class="dash-kpi-num">{{ diagnostico.dominadas_revisao }}</span>
+                    <span class="dash-kpi-lbl">Dominadas</span>
+                </div>
+                <div class="dash-kpi-item">
+                    <span class="dash-kpi-num">{{ diagnostico.pendentes_revisao }}</span>
+                    <span class="dash-kpi-lbl">Para Revisar</span>
+                </div>
+            </div>
+
+            <div class="dash-ops-stats-list">
+                {% for item in diagnostico.desempenho_ops %}
+                <div class="dash-op-stat-row">
+                    <div class="dash-op-stat-left">
+                        <span class="dash-op-stat-icon">{{ item.icone }}</span>
+                        <div>
+                            <strong class="dash-op-stat-name">{{ item.nome }}</strong>
+                            <span class="dash-op-stat-sub">
+                                {% if item.taxa is not None %}
+                                    {{ item.acertos }} certas · {{ item.erros }} erros · {{ item.nao_sei }} não sei
+                                {% else %}
+                                    Sem treinos registrados ainda
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="dash-op-stat-right">
+                        <div class="dash-op-bar-wrap">
+                            <div class="dash-op-bar-fill status-{{ item.status_cls }}" style="width: {{ item.taxa|default:0 }}%;"></div>
+                        </div>
+                        <span class="dash-op-status-badge status-{{ item.status_cls }}">
+                            {% if item.taxa is not None %}{{ item.taxa }}% · {% endif %}{{ item.status_label }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Card Direito: Dicas Personalizadas de Evolução -->
+        <div class="dash-card dash-tips-card">
+            <div class="dash-card-header">
+                <div class="dash-card-title-wrap">
+                    <span class="dash-card-icon-blue">💡</span>
+                    <h2>Dicas para Fortalecer sua Base</h2>
+                </div>
+            </div>
+
+            <div class="dash-tips-list">
+                {% for dica in diagnostico.dicas %}
+                <div class="dash-tip-item">
+                    <span class="dash-tip-bullet">{{ forloop.counter }}</span>
+                    <p>{{ dica }}</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if diagnostico.cta_op %}
+            <a href="{% url 'game' diagnostico.cta_op.0 %}" class="dash-btn-yellow" style="align-self:flex-start;margin-top:auto;">
+                <span>{{ diagnostico.cta_op.1 }}</span>
+                <span>→</span>
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- ESCOLHA SEU MODO DE JOGO (4 CARDS EM LINHA) -->
+    <section class="dash-modes-section">
+        <div class="dash-section-head">
+            <div class="dash-card-title-wrap">
+                <span class="dash-card-icon-blue">🎮</span>
+                <h2>Escolha seu modo de jogo</h2>
+            </div>
+            <button type="button" class="dash-see-all-btn" id="btn-ver-todos-jogos">
+                <span>Ver todos os jogos</span>
+                <span>→</span>
+            </button>
+        </div>
+
+        <div class="dash-modes-grid">
+            <a href="{% url 'multiplayer' 'x1' %}" class="dash-mode-card">
+                <div class="dash-mode-icon dash-icon-blue">⚔️</div>
+                <div class="dash-mode-info">
+                    <h3>Duelo X1</h3>
+                    <p>Desafie outra pessoa no mesmo teclado.</p>
+                    <span class="dash-mode-link">2 jogadores →</span>
+                </div>
+            </a>
+
+            <a href="{% url 'multiplayer' 'x3' %}" class="dash-mode-card">
+                <div class="dash-mode-icon dash-icon-green">👥</div>
+                <div class="dash-mode-info">
+                    <h3>Batalha X3</h3>
+                    <p>Três jogadores disputando quem calcula mais rápido.</p>
+                    <span class="dash-mode-link">3 jogadores →</span>
+                </div>
+            </a>
+
+            <a href="{% url 'game' 'tabuada' %}" class="dash-mode-card">
+                <div class="dash-mode-icon dash-icon-blue">🧮</div>
+                <div class="dash-mode-info">
+                    <h3>Mestre da Tabuada</h3>
+                    <p>Domine as operações com facilidade.</p>
+                    <span class="dash-mode-link">Treinar →</span>
+                </div>
+            </a>
+
+            <a href="{% url 'game' 'tabuada_inversa' %}" class="dash-mode-card">
+                <div class="dash-mode-icon dash-icon-green">🔄</div>
+                <div class="dash-mode-info">
+                    <h3>Tabuada Inversa</h3>
+                    <p>Desenvolva memória e raciocínio.</p>
+                    <span class="dash-mode-link">Treinar →</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- SEÇÃO COMPLETA DE OPERAÇÕES (EXPANSÍVEL AO CLICAR EM VER TODOS / MEUS JOGOS) -->
+    <section class="dash-all-games hidden" id="todos-os-jogos">
+        <div class="dash-section-head">
+            <div class="dash-card-title-wrap">
+                <span class="dash-card-icon-blue">🎯</span>
+                <h2>Treino por Operação</h2>
+            </div>
+            <div class="dash-modo-pills">
+                <button type="button" class="dash-modo-pill" data-modo="tranquilo">🌱 Tranquilo</button>
+                <button type="button" class="dash-modo-pill active" data-modo="velocidade">⚡ Velocidade</button>
+                <button type="button" class="dash-modo-pill" data-modo="brutal">🎯 Modo Intensivo</button>
+            </div>
+        </div>
+
+        <div class="dash-ops-grid">
+            {% for op in operacoes %}
+            <a href="{% url 'game' op.slug %}" class="dash-op-card" data-op-slug="{{ op.slug }}">
+                <div class="dash-op-badge">{{ op.icone }}</div>
+                <div class="dash-op-body">
+                    <h3>{{ op.nome }}</h3>
+                    <p>{{ op.descricao }}</p>
+                    <span class="dash-op-meta">
+                        {% if op.nivel %}Nível {{ op.nivel }}/100{% else %}Recorde: {{ op.record }}{% endif %}
+                    </span>
+                </div>
+                <span class="dash-op-go">Jogar →</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script>
+// Donut SVG dinâmico
+(function() {
+    const circle = document.getElementById('dash-donut-circle');
+    if (circle) {
+        const pct = parseFloat(circle.dataset.pct || '0');
+        const radius = 48;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (pct / 100) * circumference;
+        circle.style.strokeDasharray = circumference;
+        circle.style.strokeDashoffset = offset;
+    }
+})();
+
+// Expandir/Rolar para Todos os Jogos
+const allGamesSection = document.getElementById('todos-os-jogos');
+function abrirTodosJogos() {
+    if (!allGamesSection) return;
+    allGamesSection.classList.remove('hidden');
+    allGamesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof toggleSidebar === 'function') toggleSidebar(false);
+}
+document.getElementById('btn-ver-todos-jogos')?.addEventListener('click', abrirTodosJogos);
+document.getElementById('nav-meus-jogos')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    abrirTodosJogos();
+});
+
+if (window.location.hash === '#todos-os-jogos') {
+    setTimeout(abrirTodosJogos, 100);
+}
+
+// Seletor de intensidade nas 4 operações
+document.querySelectorAll('.dash-modo-pill').forEach(btn => {
+    btn.addEventListener('click', function() {
+        if (window.soundSystem) window.soundSystem.playKeypress();
+        document.querySelectorAll('.dash-modo-pill').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const modo = this.dataset.modo;
+        document.querySelectorAll('.dash-op-card').forEach(card => {
+            const slug = card.dataset.opSlug;
+            card.href = `/jogar/${slug}/${modo}/`;
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+export const CIDADES_SERGIPE = [
+  'Aracaju', 'Nossa Senhora do Socorro', 'Lagarto', 'Itabaiana', 'São Cristóvão',
+  'Estância', 'Tobias Barreto', 'Itabaianinha', 'Simão Dias', 'Nossa Senhora da Glória',
+  'Poço Redondo', 'Capela', 'Propriá', 'Barra dos Coqueiros', 'Laranjeiras',
+  'Boquim', 'Umbaúba', 'Porto da Folha', 'Canindé de São Francisco', 'Cristinápolis',
+  'Carira', 'Poço Verde', 'Neópolis', 'Aquidabã', 'Ribeirópolis',
+  'Indiaroba', 'Maruim', 'Nossa Senhora das Dores', 'Japaratuba', 'Frei Paulo',
+  'Itaporanga d\'Ajuda', 'Salgado', 'Arauá', 'Riachão do Dantas', 'Campo do Brito',
+  'Carmópolis', 'Moita Bonita', 'Tomar do Geru', 'Malhador', 'Rosário do Catete',
+  'Monte Alegre de Sergipe', 'Santo Amaro das Brotas', 'Pacatuba', 'Japoatã', 'Gararu',
+  'Siriri', 'Divina Pastora', 'Santa Luzia do Itanhy', 'Pirambu', 'Nossa Senhora Aparecida',
+  'Areia Branca', 'Pedrinhas', 'Macambira', 'São Domingos', 'Feira Nova',
+  'Muribeca', 'Brejo Grande', 'Ilha das Flores', 'Santana do São Francisco', 'Gracho Cardoso',
+  'Itabi', 'Cedro de São João', 'Telha', 'Malhada dos Bois', 'Cumbe',
+  'Nossa Senhora de Lourdes', 'Pinhão', 'Pedra Mole', 'São Miguel do Aleixo', 'General Maynard',
+  'Riachuelo', 'Santa Rosa de Lima', 'Amparo do São Francisco', 'São Francisco', 'Canhoba',
+];

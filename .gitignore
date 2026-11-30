@@ -1,0 +1,39 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+*.sqlite3
+db.sqlite3
+*.log
+local_settings.py
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+build/
+.pnp/
+.pnp.*
+coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Env & Secrets
+.env
+.env.*
+*.pem
+
+# Ferramentas locais / Artefatos gerados
+cloudflared.exe
+projeto.zip
+.DS_Store
+Thumbs.db

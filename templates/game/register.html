@@ -1,0 +1,44 @@
+{% extends 'game/base.html' %}
+{% block title %}Criar Conta{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">🧮</div>
+            <h1 class="auth-title">Criar sua conta <span class="highlight">gratuita</span></h1>
+            <p class="auth-subtitle">Entre para o ranking e mostre sua habilidade matemática!</p>
+        </div>
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Nome de usuário</label>
+                <input type="text" name="username" class="form-input" placeholder="Como quer ser chamado?" autofocus
+                    required maxlength="30">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Senha</label>
+                <input type="password" name="password" class="form-input" placeholder="Crie uma senha forte" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirmar senha</label>
+                <input type="password" name="password2" class="form-input" placeholder="Repita a senha" required>
+            </div>
+            <div class="form-group form-check">
+                <label class="check-label">
+                    <input type="checkbox" name="show_in_ranking" checked class="check-input">
+                    <span class="check-custom"></span>
+                    <span>Aparecer no ranking público 🏆</span>
+                </label>
+                <small class="form-hint">Você pode alterar isso depois no seu perfil.</small>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Criar conta e jogar →</button>
+        </form>
+        <div class="auth-footer">
+            <p>Já tem conta? <a href="{% url 'login' %}" class="link-primary">Fazer login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

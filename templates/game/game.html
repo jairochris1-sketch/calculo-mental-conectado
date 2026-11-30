@@ -1,0 +1,292 @@
+{% extends 'game/base.html' %}
+{% load static %}
+{% block title %}Treino: {{ operacao_nome }}{% endblock %}
+{% block body_class %}arena-shell-body arena-flat-bg{% endblock %}
+{% block content %}
+<div class="game-container arena-clean-mode"
+     data-operacao="{{ operacao }}"
+     data-modo="{{ modo }}"
+     data-nivel="{{ nivel }}"
+     data-tempo-limite="{{ tempo_limite }}">
+
+    <!-- Header em Pílula Azul Marinho (Estilo Calculadora Foco Total) -->
+    <div class="arena-top-hud">
+        <a href="{% url 'home' %}" class="arena-btn-exit" title="Voltar ao Painel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>Sair</span>
+        </a>
+
+        <div class="arena-hud-divider"></div>
+
+        <!-- Contador e Recorde -->
+        <div class="arena-hud-left">
+            <span class="arena-hud-trophy">🏆</span>
+            <div class="arena-hud-conta-info">
+                <strong id="hud-conta-num">CONTA #1</strong>
+                <span class="arena-hud-sub">de 200 · Recorde: <span id="record-display">{{ record }}</span></span>
+            </div>
+        </div>
+
+        <div class="arena-hud-divider"></div>
+
+        <!-- Relógio de Sessão -->
+        <div class="arena-session-clock hidden" id="session-clock">
+            <span class="session-clock-icon">⏱</span>
+            <span class="session-clock-time" id="session-clock-time">10:00</span>
+        </div>
+
+        <div class="arena-hud-divider hidden" id="session-clock-divider"></div>
+
+        <!-- XP e Toggle Claro/Escuro -->
+        <div class="arena-hud-right">
+            <div class="arena-xp-pill">
+                <span>⭐</span>
+                <strong id="xp-counter">0</strong>
+                <span>XP</span>
+            </div>
+            <div class="arena-streak-tag" title="Sequência de acertos">
+                <span id="combo-count">x0</span> 📈
+            </div>
+            <button type="button" class="arena-pause-btn hidden" id="btn-pause-arena" title="Pausar / Retomar cronômetro">
+                <span id="pause-arena-icon">⏸</span>
+                <span id="pause-arena-text">Pausar</span>
+            </button>
+            <button type="button" class="arena-theme-btn" id="btn-arena-theme" title="Alternar modo Claro / Escuro">
+                <span id="arena-theme-icon">🌙</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Barra de Progresso XP + Nível -->
+    <div class="arena-xp-bar-row">
+        <span class="arena-xp-bar-label">🏆 XP</span>
+        <div class="arena-progress-bar-wrap">
+            <div class="arena-progress-bar-fill" id="arena-progress-fill" style="width: 15%;"></div>
+        </div>
+        <span class="arena-nivel-badge" id="arena-nivel-badge">Nível {{ nivel|default:1 }}</span>
+    </div>
+
+    <!-- Barra de Tempo da Questão (quando aplicável) -->
+    <div class="arena-timer-bar-wrap" id="timer-bar-wrap" style="{% if tempo_limite == 0 %}display:none{% endif %}">
+        <div class="arena-timer-bar" id="timer-bar"></div>
+    </div>
+
+    <!-- Área Principal de Jogo -->
+    <div class="game-main" id="game-main">
+
+        <!-- Estado 1: Pronto para Iniciar -->
+        <div id="state-ready" class="game-state">
+            <div class="ready-clean-card">
+                <h2 class="ready-title">{{ operacao_nome }}</h2>
+                <p class="ready-mode-tag">Modo {{ modo_nome|default:modo|title }} · Nível {{ nivel|default:1 }}</p>
+                <p class="ready-desc">
+                    Ambiente focado e sem distrações. Se travar em alguma conta, clique em <strong>Não sei</strong> para aprender o passo a passo sem encerrar o treino.
+                </p>
+
+                <!-- Seletor de Tempo de Treino -->
+                <div class="session-timer-selector">
+                    <p class="session-timer-label">⏱ Tempo de Treino:</p>
+                    <div class="session-timer-options">
+                        <button type="button" class="session-time-btn" data-minutes="2">2 min</button>
+                        <button type="button" class="session-time-btn" data-minutes="5">5 min</button>
+                        <button type="button" class="session-time-btn active" data-minutes="10">10 min</button>
+                        <button type="button" class="session-time-btn" data-minutes="15">15 min</button>
+                        <button type="button" class="session-time-btn" data-minutes="0">∞</button>
+                    </div>
+                    <div class="session-custom-wrap">
+                        <span class="session-custom-label">ou</span>
+                        <input type="number" id="session-custom-input" class="session-custom-input"
+                               min="1" max="180" placeholder="Min" autocomplete="off">
+                        <span class="session-custom-suffix">min</span>
+                    </div>
+                </div>
+
+                <button class="btn-start-calc" id="btn-start">
+                    <span>COMEÇAR AGORA</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Estado 2: Em Jogo (Calculadora + Painel Lateral "Aprenda com o exemplo!") -->
+        <div id="state-playing" class="game-state hidden">
+            <div class="arena-play-layout" id="arena-play-layout">
+
+                <!-- Card Principal da Calculadora -->
+                <div class="calc-card" id="question-card">
+                    <div class="calc-top-tags">
+                        <span class="calc-mode-pill">{{ operacao_nome }}</span>
+                        <span class="calc-revisao-pill hidden" id="badge-revisao">🔁 Revisão</span>
+                        <span class="calc-paused-pill hidden" id="badge-paused">⏸ Pausado</span>
+                    </div>
+
+                    <div class="calc-expressao" id="question-expressao">4 × 2 = ?</div>
+
+                    <!-- Caixa de Display / Input -->
+                    <div class="calc-display-box" id="display-answer-box" onclick="focarInputReal()">
+                        <span class="calc-placeholder" id="display-placeholder">Digite o resultado...</span>
+                        <span class="display-text" id="display-text"></span>
+                        <span class="display-cursor" id="display-cursor">|</span>
+                    </div>
+
+                    <input type="text" id="answer-input" class="hidden-answer-input"
+                           autocomplete="off" inputmode="numeric" autofocus>
+
+                    <!-- Teclado Numérico com Vírgula, Zero, Ponto e Apagar -->
+                    <div class="numpad-grid">
+                        <button type="button" class="numpad-key" data-key="1">1</button>
+                        <button type="button" class="numpad-key" data-key="2">2</button>
+                        <button type="button" class="numpad-key" data-key="3">3</button>
+                        <button type="button" class="numpad-key" data-key="4">4</button>
+                        <button type="button" class="numpad-key" data-key="5">5</button>
+                        <button type="button" class="numpad-key" data-key="6">6</button>
+                        <button type="button" class="numpad-key" data-key="7">7</button>
+                        <button type="button" class="numpad-key" data-key="8">8</button>
+                        <button type="button" class="numpad-key" data-key="9">9</button>
+                        <div class="numpad-bottom-row">
+                            <button type="button" class="numpad-key" data-key=",">,</button>
+                            <button type="button" class="numpad-key" data-key="0">0</button>
+                            <button type="button" class="numpad-key" data-key=".">.</button>
+                            <button type="button" class="numpad-key numpad-backspace" id="btn-numpad-del" title="Apagar">⌫</button>
+                        </div>
+                    </div>
+
+                    <!-- Rodapé de Ação: Não sei + Confirmar -->
+                    <div class="calc-actions-row">
+                        <button type="button" class="btn-nao-sei" id="btn-nao-sei">
+                            <span class="nao-sei-icon">💡</span>
+                            <span class="nao-sei-text">
+                                <strong>Não sei</strong>
+                                <small>Veja a explicação</small>
+                            </span>
+                        </button>
+                        <button type="button" class="btn-confirmar" id="btn-answer">
+                            <span>Confirmar</span>
+                            <span class="confirmar-arrow">→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel Lateral "Aprenda com o exemplo!" -->
+                <aside class="learn-panel hidden" id="learn-panel">
+                    <div class="learn-panel-header">
+                        <div class="learn-header-title">
+                            <span>💡</span>
+                            <span>Aprenda com o exemplo!</span>
+                        </div>
+                        <button type="button" class="learn-close-btn" id="btn-fechar-learn" title="Fechar e continuar">✕</button>
+                    </div>
+
+                    <div class="learn-panel-body">
+                        <div class="learn-expr-pill" id="learn-expr">4 × 2 = ?</div>
+
+                        <div class="learn-step">
+                            <div class="learn-step-num">1</div>
+                            <div class="learn-step-content">
+                                <h4 class="learn-step-title" id="learn-p1-titulo">Entenda o cálculo</h4>
+                                <p class="learn-step-text" id="learn-p1-texto"></p>
+                                <div class="learn-step-example" id="learn-p1-exemplo"></div>
+                            </div>
+                        </div>
+
+                        <div class="learn-step">
+                            <div class="learn-step-num">2</div>
+                            <div class="learn-step-content">
+                                <h4 class="learn-step-title" id="learn-p2-titulo">Aprenda o padrão</h4>
+                                <p class="learn-step-text" id="learn-p2-texto"></p>
+                            </div>
+                        </div>
+
+                        <div class="learn-result-pill">
+                            <span class="learn-result-check">✔</span>
+                            <span>Resultado: <strong id="learn-resultado">8</strong></span>
+                        </div>
+
+                        <button type="button" class="btn-entendi" id="btn-entendi">
+                            Entendi, continuar →
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+
+        <!-- Estado 3: Explicação Didática (Aparece ao Errar) -->
+        <div id="state-feedback" class="game-state hidden">
+            <div class="feedback-card wrong" id="feedback-card">
+                <div class="feedback-icon" id="feedback-icon"></div>
+                <div class="feedback-title" id="feedback-title"></div>
+                <div class="feedback-xp" id="feedback-xp"></div>
+
+                <div class="explicacao-box" id="explicacao-box">
+                    <div class="explicacao-header">
+                        <span class="exp-icon">💡</span>
+                        <span>Raciocínio Mental Didático:</span>
+                    </div>
+                    <div class="explicacao-content" id="explicacao-content"></div>
+                </div>
+
+                <div class="feedback-actions">
+                    <button class="btn btn-outline" id="btn-ver-explicacao">
+                        <span>✕ Ocultar Raciocínio</span>
+                    </button>
+                    <button class="btn btn-primary btn-xl" id="btn-continuar">
+                        <span>Próximo Cálculo (Enter)</span>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado 4: Game Over -->
+        <div id="state-gameover" class="game-state hidden">
+            <div class="gameover-card">
+                <div class="gameover-icon" id="gameover-icon">🎯</div>
+                <h2 class="gameover-title" id="gameover-title">TREINO CONCLUÍDO</h2>
+                <p class="gameover-sub" id="gameover-sub">Excelente treino! Cada repetição fortalece seu raciocínio.</p>
+                <div class="gameover-stats-grid" id="gameover-stats"></div>
+                <div class="gameover-errou" id="gameover-errou"></div>
+                <div class="gameover-actions">
+                    <button class="btn btn-primary btn-xl" id="btn-jogar-novamente">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
+                        <span>Jogar Novamente</span>
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-outline btn-xl">Voltar ao Painel</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Elementos Ocultos de Compatibilidade com game.js -->
+    <div style="display: none;">
+        <span id="question-numero"></span>
+        <span id="question-dica"></span>
+        <span id="stat-certas">0</span>
+        <span id="stat-erradas">0</span>
+        <span id="stat-xp-total">0</span>
+        <div id="progress-dots"></div>
+    </div>
+</div>
+
+<script>
+const GAME_CONFIG = {
+    operacao: "{{ operacao }}",
+    modo: "{{ modo }}",
+    nivel: {{ nivel|default:1 }},
+    tempoLimite: {{ tempo_limite }},
+    csrfToken: "{{ csrf_token }}",
+    urlQuestao: "{% url 'api_questao' operacao %}",
+    urlResponder: "{% url 'api_responder' %}",
+    urlNaoSei: "{% url 'api_nao_sei' %}",
+    urlSalvarSessao: "{% url 'api_salvar_sessao' %}",
+    urlResultado: "{% url 'resultado' 0 %}".replace('/0/', '/'),
+};
+
+function focarInputReal() {
+    const inp = document.getElementById('answer-input');
+    if (inp) inp.focus();
+}
+</script>
+<script src="{% static 'js/game.js' %}"></script>
+{% endblock %}

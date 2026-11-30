@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cálculo Mental{% endblock %} — Conectado em Concursos</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/multiplayer.css' %}">
+    <link rel="stylesheet" href="{% static 'css/ranking.css' %}">
+    <link rel="stylesheet" href="{% static 'css/arena.css' %}">
+    <link rel="stylesheet" href="{% static 'css/home_dashboard.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="{% block body_class %}dash-shell-body{% endblock %}">
+    <!-- SHELL GLOBAL DO DASHBOARD (Sem menu lateral; oculto no modo Arena de Jogo) -->
+    <div class="dash-layout dash-no-sidebar" id="app-dash-layout">
+        <!-- ÁREA PRINCIPAL -->
+        <div class="dash-main">
+            <!-- TOPBAR LIMPA -->
+            <header class="dash-topbar">
+                <a href="{% url 'home' %}" class="dash-topbar-brand">
+                    <span class="dash-topbar-logo-emoji">🎓</span>
+                    <span class="dash-topbar-logo-text">Conectado <strong>em Concursos</strong></span>
+                </a>
+
+                <nav class="dash-topbar-nav">
+                    <a href="{% url 'home' %}" class="dash-top-link {% block nav_home %}{% endblock %}">Início</a>
+                    <a href="{% url 'home' %}#todos-os-jogos" class="dash-top-link {% block nav_jogos %}{% endblock %}">Jogos</a>
+                    <a href="{% url 'ranking' %}" class="dash-top-link {% block nav_rank %}{% endblock %}">Ranking</a>
+                    <a href="{% url 'perfil' %}" class="dash-top-link {% block nav_perfil %}{% endblock %}">Perfil</a>
+                    <button type="button" class="dash-top-link dash-top-link-btn" id="btn-ajuda-dash">Ajuda</button>
+                </nav>
+
+                <div class="dash-topbar-actions">
+                    <button type="button" class="dash-top-icon-btn" id="btn-fullscreen" title="Modo Tela Cheia">
+                        <span id="fullscreen-icon">⛶</span>
+                    </button>
+                    <button type="button" class="dash-top-icon-btn" id="btn-toggle-sound" title="Ativar/Desativar Som">
+                        <span id="sound-icon">🔊</span>
+                    </button>
+                    <a href="{% url 'ranking' %}" class="dash-top-icon-btn dash-notif-btn" title="Ranking">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="dash-notif-dot"></span>
+                    </a>
+                    <a href="{% url 'perfil' %}" class="dash-user-pill" title="Meu Perfil">
+                        {% with av=profile.get_avatar %}
+                        {% if av %}
+                        <img src="{{ av.img }}" alt="{{ av.nome }}" class="dash-user-avatar" style="object-fit:cover;padding:0;">
+                        {% else %}
+                        <span class="dash-user-avatar">{{ profile.avatar_initial|default:"C" }}</span>
+                        {% endif %}
+                        {% endwith %}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                    </a>
+                </div>
+            </header>
+
+            <!-- CONTEÚDO DA PÁGINA -->
+            <main class="main-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- FOOTER DISCRETO -->
+            <footer class="dash-footer">
+                <strong>Conectado em Concursos</strong> • Aprender também é uma forma de vencer.
+            </footer>
+        </div>
+    </div>
+
+    <!-- MODAL DE AJUDA RÁPIDA -->
+    <div class="dash-modal hidden" id="dash-help-modal">
+        <div class="dash-modal-card">
+            <div class="dash-modal-head">
+                <h3>❓ Como funciona o Cálculo Mental</h3>
+                <button type="button" class="dash-modal-close" id="dash-help-close">✕</button>
+            </div>
+            <ul class="dash-help-list">
+                <li><strong>Fluxo Contínuo:</strong> Acertou o cálculo, o próximo aparece na hora sem pausas!</li>
+                <li><strong>Raciocínio Didático:</strong> Se errar, mostramos o macete mental para você fixar.</li>
+                <li><strong>XP &amp; Níveis:</strong> Respostas rápidas (&le; 1.8s) dão +35 XP e aumentam seu nível.</li>
+                <li><strong>Modos X1 e X3:</strong> Desafie seus amigos na mesma tela ou celular!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="{% static 'js/sound.js' %}"></script>
+    <script>
+        // Menu Mobile Sidebar
+        const mobileBtn = document.getElementById('dash-mobile-menu-btn');
+        const sidebar = document.getElementById('dash-sidebar');
+        const overlay = document.getElementById('dash-sidebar-overlay');
+        function toggleSidebar(open) {
+            sidebar?.classList.toggle('open', open);
+            overlay?.classList.toggle('open', open);
+        }
+        mobileBtn?.addEventListener('click', () => toggleSidebar(true));
+        overlay?.addEventListener('click', () => toggleSidebar(false));
+
+        // Modal de Ajuda
+        const helpModal = document.getElementById('dash-help-modal');
+        document.getElementById('btn-ajuda-dash')?.addEventListener('click', () => {
+            helpModal?.classList.remove('hidden');
+            toggleSidebar(false);
+        });
+        document.getElementById('dash-help-close')?.addEventListener('click', () => {
+            helpModal?.classList.add('hidden');
+        });
+        helpModal?.addEventListener('click', (e) => {
+            if (e.target === helpModal) helpModal.classList.add('hidden');
+        });
+
+        // Mute controller button
+        const soundBtn = document.getElementById('btn-toggle-sound');
+        const soundIcon = document.getElementById('sound-icon');
+        if (soundBtn && window.soundSystem) {
+            soundBtn.addEventListener('click', () => {
+                const isMuted = window.soundSystem.toggleMute();
+                soundIcon.textContent = isMuted ? '🔇' : '🔊';
+            });
+        }
+
+        // Fullscreen Controller
+        const fsBtn = document.getElementById('btn-fullscreen');
+        const fsIcon = document.getElementById('fullscreen-icon');
+        if (fsBtn) {
+            fsBtn.addEventListener('click', () => {
+                toggleFullScreen();
+            });
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.webkitRequestFullscreen) {
+                    document.documentElement.webkitRequestFullscreen();
+                }
+                if (fsIcon) fsIcon.textContent = '🗗';
+                document.body.classList.add('is-fullscreen');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+                if (fsIcon) fsIcon.textContent = '⛶';
+                document.body.classList.remove('is-fullscreen');
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                if (fsIcon) fsIcon.textContent = '⛶';
+                document.body.classList.remove('is-fullscreen');
+            } else {
+                if (fsIcon) fsIcon.textContent = '🗗';
+                document.body.classList.add('is-fullscreen');
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+
+    {# ─── Modal de Identificação do Visitante ──────────────────────────────── #}
+    {% if precisa_identificar %}
+    <div id="modal-identificacao" style="
+        position:fixed;inset:0;z-index:9999;
+        display:flex;align-items:center;justify-content:center;
+        background:rgba(10,20,60,0.82);backdrop-filter:blur(6px);
+    ">
+        <div style="
+            background:#fff;border-radius:20px;padding:2.4rem 2rem;
+            max-width:420px;width:92%;box-shadow:0 24px 64px rgba(0,0,0,.4);
+            text-align:center;animation:fadeInUp .35s ease;
+        ">
+            <div style="font-size:2.8rem;margin-bottom:.5rem;">🎓</div>
+            <h2 style="font-size:1.35rem;font-weight:800;color:#0f172a;margin:0 0 .4rem;">Bem-vindo ao Cálculo Mental!</h2>
+            <p style="color:#475569;font-size:.92rem;margin:0 0 1.6rem;line-height:1.5;">
+                Como podemos te chamar? Escolha também sua cidade para aparecer no ranking de Sergipe.
+            </p>
+            <form method="post" action="{% url 'identificar' %}" id="form-identificacao">
+                {% csrf_token %}
+                <input type="hidden" name="avatar_id" id="campo-avatar-id" value="">
+
+                <div style="margin-bottom:1rem;text-align:left;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.5rem;flex-wrap:wrap;">
+                        <span style="font-size:.82rem;font-weight:700;color:#334155;">Avatar no Ranking (opcional):</span>
+                        <div style="display:flex;gap:.35rem;">
+                            <button type="button" id="btn-avatar-sem" style="
+                                background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;
+                                border-radius:999px;padding:.25rem .65rem;font-size:.76rem;
+                                font-weight:700;cursor:pointer;font-family:inherit;
+                            ">👤 Manter inicial</button>
+                            <button type="button" id="btn-avatar-aleatorio" style="
+                                background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;
+                                border-radius:999px;padding:.25rem .7rem;font-size:.76rem;
+                                font-weight:700;cursor:pointer;font-family:inherit;
+                            ">🎲 Aleatório</button>
+                        </div>
+                    </div>
+                    <div id="avatar-picker-grid" style="
+                        display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;
+                    ">
+                        {% for av in avatares %}
+                        <button type="button" class="avatar-pick-btn" data-avatar-id="{{ av.id }}" title="{{ av.nome }}" style="
+                            height:52px;border-radius:14px;border:2.5px solid transparent;
+                            background:{{ av.bg }};padding:2px;cursor:pointer;
+                            display:flex;align-items:center;justify-content:center;overflow:hidden;
+                            transition:transform .12s,border-color .12s,box-shadow .12s;
+                        ">
+                            <img src="{{ av.img }}" alt="{{ av.nome }}" style="width:44px;height:44px;border-radius:50%;display:block;">
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <input type="text" name="nome" id="campo-nome" required maxlength="60"
+                    placeholder="Seu apelido / nome"
+                    style="
+                        width:100%;box-sizing:border-box;padding:.75rem 1rem;
+                        border:2px solid #e2e8f0;border-radius:10px;font-size:1rem;
+                        font-family:inherit;margin-bottom:.9rem;outline:none;
+                        transition:border-color .2s;
+                    "
+                    onfocus="this.style.borderColor='#1d4ed8'"
+                    onblur="this.style.borderColor='#e2e8f0'"
+                >
+                <select name="cidade" id="campo-cidade" style="
+                    width:100%;box-sizing:border-box;padding:.75rem 1rem;
+                    border:2px solid #e2e8f0;border-radius:10px;font-size:.95rem;
+                    font-family:inherit;color:#374151;margin-bottom:1.4rem;outline:none;
+                    background:#fff;cursor:pointer;transition:border-color .2s;
+                "
+                    onfocus="this.style.borderColor='#1d4ed8'"
+                    onblur="this.style.borderColor='#e2e8f0'"
+                >
+                    <option value="">🏙️ Selecione sua cidade (opcional)</option>
+                    <option>Amparo do São Francisco</option>
+                    <option>Aquidabã</option>
+                    <option>Aracaju</option>
+                    <option>Arauá</option>
+                    <option>Areia Branca</option>
+                    <option>Barra dos Coqueiros</option>
+                    <option>Boquim</option>
+                    <option>Brejo Grande</option>
+                    <option>Campo do Brito</option>
+                    <option>Canhoba</option>
+                    <option>Canindé de São Francisco</option>
+                    <option>Capela</option>
+                    <option>Carmópolis</option>
+                    <option>Cedro de São João</option>
+                    <option>Cristinápolis</option>
+                    <option>Cumbe</option>
+                    <option>Divina Pastora</option>
+                    <option>Estância</option>
+                    <option>Feira Nova</option>
+                    <option>Frei Paulo</option>
+                    <option>Gararu</option>
+                    <option>General Maynard</option>
+                    <option>Gracho Cardoso</option>
+                    <option>Ilha das Flores</option>
+                    <option>Indiaroba</option>
+                    <option>Itabaiana</option>
+                    <option>Itabaianinha</option>
+                    <option>Itabi</option>
+                    <option>Itaporanga d'Ajuda</option>
+                    <option>Japaratuba</option>
+                    <option>Japoatã</option>
+                    <option>Lagarto</option>
+                    <option>Laranjeiras</option>
+                    <option>Macambira</option>
+                    <option>Malhada dos Bois</option>
+                    <option>Malhador</option>
+                    <option>Maruim</option>
+                    <option>Moita Bonita</option>
+                    <option>Monte Alegre de Sergipe</option>
+                    <option>Muribeca</option>
+                    <option>Neópolis</option>
+                    <option>Nossa Senhora Aparecida</option>
+                    <option>Nossa Senhora da Glória</option>
+                    <option>Nossa Senhora das Dores</option>
+                    <option>Nossa Senhora de Lourdes</option>
+                    <option>Nossa Senhora do Socorro</option>
+                    <option>Pacatuba</option>
+                    <option>Pedra Mole</option>
+                    <option>Pedrinhas</option>
+                    <option>Pinhão</option>
+                    <option>Pirambu</option>
+                    <option>Poço Redondo</option>
+                    <option>Poço Verde</option>
+                    <option>Porto da Folha</option>
+                    <option>Propriá</option>
+                    <option>Riachão do Dantas</option>
+                    <option>Riachuelo</option>
+                    <option>Ribeirópolis</option>
+                    <option>Rosário do Catete</option>
+                    <option>Salgado</option>
+                    <option>Santa Luzia do Itanhy</option>
+                    <option>Santa Rosa de Lima</option>
+                    <option>Santana do São Francisco</option>
+                    <option>Santo Amaro das Brotas</option>
+                    <option>São Cristóvão</option>
+                    <option>São Domingos</option>
+                    <option>São Francisco</option>
+                    <option>São Miguel do Aleixo</option>
+                    <option>Simão Dias</option>
+                    <option>Siriri</option>
+                    <option>Telha</option>
+                    <option>Tobias Barreto</option>
+                    <option>Tomar do Geru</option>
+                    <option>Umbaúba</option>
+                </select>
+                <label style="
+                    display:flex;align-items:flex-start;gap:.55rem;text-align:left;
+                    background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;
+                    padding:.65rem .8rem;margin-bottom:1.1rem;cursor:pointer;
+                    font-size:.83rem;color:#334155;line-height:1.35;
+                ">
+                    <input type="checkbox" name="perfil_privado" style="margin-top:2px;width:16px;height:16px;accent-color:#1d4ed8;flex-shrink:0;">
+                    <span><strong>🔒 Perfil privado (Modo Estudo):</strong> estudar no meu ritmo, sem participar do ranking ou competições.</span>
+                </label>
+                <button type="submit" style="
+                    width:100%;padding:.85rem;
+                    background:linear-gradient(135deg,#1d4ed8,#2563eb);
+                    color:#fff;border:none;border-radius:12px;font-size:1rem;
+                    font-weight:700;font-family:inherit;cursor:pointer;
+                    transition:opacity .2s;letter-spacing:.02em;
+                " onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+                    🚀 Entrar no Cálculo Mental
+                </button>
+            </form>
+        </div>
+    </div>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity:0; transform:translateY(28px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+        .avatar-pick-btn.selected {
+            border-color:#0f172a !important;
+            transform:scale(1.08);
+            box-shadow:0 4px 14px rgba(29,78,216,.35);
+        }
+    </style>
+    <script>
+        (function () {
+            const btns = Array.from(document.querySelectorAll('.avatar-pick-btn'));
+            const input = document.getElementById('campo-avatar-id');
+            const randBtn = document.getElementById('btn-avatar-aleatorio');
+            const semBtn = document.getElementById('btn-avatar-sem');
+            if (!btns.length || !input) return;
+
+            function limparSelecao() {
+                btns.forEach(b => b.classList.remove('selected'));
+                input.value = 'none';
+                if (semBtn) {
+                    semBtn.style.borderColor = '#0f172a';
+                    semBtn.style.background = '#e2e8f0';
+                }
+            }
+
+            function selecionar(btn) {
+                btns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                input.value = btn.dataset.avatarId;
+                if (semBtn) {
+                    semBtn.style.borderColor = '#cbd5e1';
+                    semBtn.style.background = '#f1f5f9';
+                }
+            }
+
+            btns.forEach(b => b.addEventListener('click', () => selecionar(b)));
+            randBtn?.addEventListener('click', () => {
+                const idx = Math.floor(Math.random() * btns.length);
+                selecionar(btns[idx]);
+            });
+            semBtn?.addEventListener('click', limparSelecao);
+
+            // Inicia mantendo a inicial/foto do perfil; usuário escolhe avatar se quiser
+            limparSelecao();
+        })();
+    </script>
+    {% endif %}
+</body>
+
+</html>

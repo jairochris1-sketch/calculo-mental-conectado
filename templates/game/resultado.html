@@ -1,0 +1,72 @@
+{% extends 'game/base.html' %}
+{% block title %}Resultado{% endblock %}
+{% block content %}
+<div class="resultado-container">
+    <div class="resultado-card">
+        <!-- Header -->
+        <div class="resultado-header">
+            {% if sessao.novo_recorde %}
+                <div class="novo-recorde-badge">🏆 NOVO RECORDE!</div>
+            {% endif %}
+            <div class="resultado-titulo">
+                {% if sessao.operacao == 'sobrevivencia' %}🎯 MARATONA CONCLUÍDA{% else %}🎯 TREINO CONCLUÍDO{% endif %}
+            </div>
+            <div class="resultado-contas">
+                <span class="resultado-num">{{ sessao.total_certas }}</span>
+                <span class="resultado-label">contas certas</span>
+            </div>
+            <span class="modo-badge">{% if sessao.modo == 'brutal' %}Modo Intensivo{% else %}{{ sessao.modo|title }}{% endif %}</span>
+        </div>
+
+        <!-- Stats grid -->
+        <div class="resultado-stats-grid">
+            <div class="res-stat res-stat--gold">
+                <div class="res-stat-icon">⚡</div>
+                <div class="res-stat-valor">+{{ sessao.xp_ganho }}</div>
+                <div class="res-stat-label">XP da corrida</div>
+            </div>
+            <div class="res-stat res-stat--blue">
+                <div class="res-stat-icon">🏆</div>
+                <div class="res-stat-valor">{{ sessao.total_certas }}</div>
+                <div class="res-stat-label">Recorde</div>
+            </div>
+            <div class="res-stat res-stat--orange">
+                <div class="res-stat-icon">⏱</div>
+                <div class="res-stat-valor">{{ sessao.tempo_medio }}s</div>
+                <div class="res-stat-label">Tempo médio</div>
+            </div>
+            <div class="res-stat res-stat--green">
+                <div class="res-stat-icon">🚀</div>
+                <div class="res-stat-valor">{{ sessao.tempo_mais_rapido }}s</div>
+                <div class="res-stat-label">Mais rápida</div>
+            </div>
+            <div class="res-stat res-stat--red res-stat--wide">
+                <div class="res-stat-icon">📈</div>
+                <div class="res-stat-valor">×{{ sessao.sequencia_maxima }}</div>
+                <div class="res-stat-label">Maior sequência</div>
+            </div>
+        </div>
+
+        <!-- Questão que errou -->
+        {% if sessao.questao_que_errou %}
+        <div class="errou-box">
+            <span class="errou-label">a que pegou você:</span>
+            <span class="errou-questao">{{ sessao.questao_que_errou }}</span>
+        </div>
+        {% endif %}
+
+        <!-- Ações -->
+        <div class="resultado-actions">
+            <a href="{% url 'game' sessao.operacao %}" class="btn btn-primary btn-xl">🔁 Jogar novamente</a>
+            <a href="{% url 'ranking' %}?op={{ sessao.operacao }}" class="btn btn-outline btn-xl">🏆 Ver ranking</a>
+            <a href="{% url 'home' %}" class="btn btn-outline btn-xl">← Painel</a>
+        </div>
+
+        <!-- Total XP -->
+        <div class="xp-total-bar">
+            <span>⚡ Seu XP total: <strong>{{ profile.xp_total }}</strong></span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

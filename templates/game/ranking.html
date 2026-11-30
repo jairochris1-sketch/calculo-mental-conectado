@@ -1,0 +1,356 @@
+{% extends 'game/base.html' %}
+{% load static %}
+{% block title %}Ranking da Semana{% endblock %}
+{% block nav_rank %}active{% endblock %}
+{% block content %}
+<div class="ranking-screen-wrap">
+    <!-- Card Principal do Ranking Semanal (Reprodução da Imagem) -->
+    <div class="weekly-rank-card">
+        <!-- Topo com Troféu, Título e Botão Atualizar -->
+        <div class="weekly-rank-header">
+            <div class="rank-trophy-gold">🏆</div>
+            <h1 class="weekly-rank-title">RANKING DA SEMANA</h1>
+            <p class="rank-motivacao-banner" id="ranking-motivacao">{{ motivacao }}</p>
+            <button type="button" class="btn-refresh-rank" id="btn-refresh-rank" title="Buscar resultados mais recentes">
+                <span class="refresh-icon">🔄</span>
+                <span id="refresh-rank-text">Atualizar Rank</span>
+            </button>
+        </div>
+
+        <!-- Pódio Visual Top 3 -->
+        {% if top3 %}
+        <div class="ranking-top3-podium" id="ranking-top3-podium">
+            {% for ent in top3 %}
+            <div class="top3-card top3-pos-{{ forloop.counter }} {% if ent.user == current_user %}top3-you{% endif %}">
+                {% if forloop.counter == 1 %}<div class="top3-crown">👑</div>{% endif %}
+                <div class="top3-rank-num">#{{ forloop.counter }}</div>
+                {% with av=ent.user.profile.get_avatar %}
+                {% if av %}
+                <img src="{{ av.img }}" alt="{{ av.nome }}" class="top3-avatar-img">
+                {% else %}
+                <div class="top3-avatar-fallback">{{ ent.user.profile.nome_exibicao|default:ent.user.username|slice:":1"|upper }}</div>
+                {% endif %}
+                {% endwith %}
+                <div class="top3-name">
+                    {% if ent.user == current_user %}{{ display_name }}{% else %}{{ ent.user.profile.nome_exibicao|default:ent.user.username }}{% endif %}
+                </div>
+                {% if ent.user.profile.cidade %}
+                <div class="top3-city">{{ ent.user.profile.cidade }}</div>
+                {% endif %}
+                <div class="top3-pts">{{ ent.pontuacao }} pts</div>
+                <div class="top3-xp">⭐ {{ ent.user.profile.xp_total|default:ent.xp_total }} XP</div>
+                <div class="top3-since">Desde {{ ent.user.profile.created_at|date:"d/m/Y" }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Lista do Pódio e Classificação -->
+        <div class="weekly-podium-list" id="ranking-podium-list">
+            {% for entrada in entradas %}
+            {% if entrada.user == current_user %}
+            <!-- Posição Destacada do Usuário -->
+            <div class="rank-podium-item rank-item--you">
+                <div class="podium-badge badge-pos-{{ forloop.counter }}">
+                    {{ forloop.counter }}
+                </div>
+                {% with av=profile.get_avatar %}
+                {% if av %}
+                <img src="{{ av.img }}" alt="{{ av.nome }}" class="podium-avatar-img" title="{{ av.nome }}">
+                {% else %}
+                <div class="podium-avatar podium-avatar--fallback">{{ display_name|slice:":1"|upper }}</div>
+                {% endif %}
+                {% endwith %}
+                <div class="podium-info">
+                    <div class="podium-name you-label">
+                        Você · {{ display_name }}
+                        {% if profile.cidade %}<span class="podium-city">({{ profile.cidade }})</span>{% endif %}
+                    </div>
+                    <div class="podium-meta">
+                        <span>⭐ {{ profile.xp_total }} XP</span>
+                        <span>•</span>
+                        <span>Desde {{ profile.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+                <div class="podium-score you-score">{{ entrada.pontuacao }} pts</div>
+            </div>
+            {% else %}
+            <!-- Outros Jogadores da Semana -->
+            <div class="rank-podium-item rank-item--player">
+                <div class="podium-badge badge-pos-{{ forloop.counter }}">
+                    {{ forloop.counter }}
+                </div>
+                {% with av=entrada.user.profile.get_avatar %}
+                {% if av %}
+                <img src="{{ av.img }}" alt="{{ av.nome }}" class="podium-avatar-img" title="{{ av.nome }}">
+                {% else %}
+                <div class="podium-avatar podium-avatar--fallback">{{ entrada.user.profile.nome_exibicao|default:entrada.user.username|slice:":1"|upper }}</div>
+                {% endif %}
+                {% endwith %}
+                <div class="podium-info">
+                    <div class="podium-name">
+                        {{ entrada.user.profile.nome_exibicao|default:entrada.user.username }}
+                        {% if entrada.user.profile.cidade %}<span class="podium-city">({{ entrada.user.profile.cidade }})</span>{% endif %}
+                    </div>
+                    <div class="podium-meta">
+                        <span>⭐ {{ entrada.user.profile.xp_total|default:entrada.xp_total }} XP</span>
+                        <span>•</span>
+                        <span>Desde {{ entrada.user.profile.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+                <div class="podium-score">{{ entrada.pontuacao }} pts</div>
+            </div>
+            {% endif %}
+            {% empty %}
+            <div class="rank-podium-item rank-item--player">
+                <div class="podium-badge">1</div>
+                <div class="podium-info">
+                    <div class="podium-name">Nenhum registro ainda</div>
+                </div>
+                <div class="podium-score">0 pts</div>
+            </div>
+            {% endfor %}
+
+            {% if user_pos is None and profile.show_in_ranking %}
+            <div class="rank-podium-item rank-item--you">
+                <div class="podium-badge">—</div>
+                {% with av=profile.get_avatar %}
+                {% if av %}
+                <img src="{{ av.img }}" alt="{{ av.nome }}" class="podium-avatar-img" title="{{ av.nome }}">
+                {% else %}
+                <div class="podium-avatar podium-avatar--fallback">{{ display_name|slice:":1"|upper }}</div>
+                {% endif %}
+                {% endwith %}
+                <div class="podium-info">
+                    <div class="podium-name you-label">
+                        Você · {{ display_name }}
+                        {% if profile.cidade %}<span class="podium-city">({{ profile.cidade }})</span>{% endif %}
+                    </div>
+                    <div class="podium-meta">
+                        <span>⭐ {{ profile.xp_total }} XP</span>
+                        <span>•</span>
+                        <span>Desde {{ profile.created_at|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+                <div class="podium-score you-score">{{ user_recorde }} pts</div>
+            </div>
+            {% elif not profile.show_in_ranking %}
+            <div class="rank-podium-item" style="background:rgba(255,255,255,0.06);border:1px dashed rgba(255,255,255,0.25);justify-content:center;text-align:center;font-size:.85rem;color:#cbd5e1;">
+                <span>🔒 Seu perfil está em <strong>Modo Estudo Privado</strong> (você não participa do ranking). <a href="{% url 'perfil' %}" style="color:#fde047;font-weight:700;text-decoration:underline;">Alterar em Meu Perfil</a></span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Métricas Pessoais (3 Caixas: Seu recorde, Melhor tempo, Dias seguidos) -->
+        <div class="weekly-metrics-row">
+            <!-- Box 1: Seu Recorde -->
+            <div class="metric-box">
+                <div class="metric-icon star-icon">⭐</div>
+                <div class="metric-label">Seu recorde</div>
+                <div class="metric-value-huge" id="metric-user-recorde">{{ user_recorde }}</div>
+                <div class="metric-sub">acertos</div>
+            </div>
+
+            <!-- Box 2: Melhor Tempo -->
+            <div class="metric-box">
+                <div class="metric-icon clock-icon">⏱️</div>
+                <div class="metric-label">Melhor tempo</div>
+                <div class="metric-value-huge" id="metric-user-tempo">{{ user_melhor_tempo }}{% if user_melhor_tempo != '—' %} s{% endif %}
+                </div>
+                <div class="metric-sub">&nbsp;</div>
+            </div>
+
+            <!-- Box 3: Dias Seguidos -->
+            <div class="metric-box">
+                <div class="metric-icon calendar-icon">📅</div>
+                <div class="metric-label" id="metric-user-dias">{{ user_dias_seguidos }} dias</div>
+                <div class="metric-value-text">seguidos</div>
+                <div class="metric-sub">em foco</div>
+            </div>
+        </div>
+
+        <!-- Nível e Barra de Progresso de XP da Semana -->
+        <div class="weekly-level-section">
+            <div class="level-progress-label" id="metric-level-label">
+                Nível {{ user_nivel_num }} · {{ user_xp_atual }} / {{ user_xp_proximo }} XP
+            </div>
+            <div class="weekly-progress-bar-wrap">
+                <div class="weekly-progress-bar-fill" id="metric-progress-fill" style="width: {{ user_progresso_pct }}%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de Modalidade para Alternar Rankings -->
+    <div class="ranking-filter-strip">
+        <span class="filter-strip-title">Modalidade do Ranking:</span>
+        <div class="filter-pills">
+            {% for op in operacoes %}
+            <a href="?op={{ op }}&modo={{ modo_ativo }}"
+                class="filter-pill {% if op == operacao_ativa %}active{% endif %}">
+                {% if op == 'sobrevivencia' %}🎯 Maratona de Cálculo
+                {% elif op == 'tabuada' %}📐 Tabuada
+                {% elif op == 'soma' %}➕ Soma
+                {% elif op == 'subtracao' %}➖ Subtração
+                {% elif op == 'multiplicacao' %}✖️ Multiplicação
+                {% else %}➗ Divisão{% endif %}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const btn = document.getElementById('btn-refresh-rank');
+    const btnText = document.getElementById('refresh-rank-text');
+    const listEl = document.getElementById('ranking-podium-list');
+    if (!btn || !listEl) return;
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+    }
+
+    function renderAvatar(av, fallbackName, sizeClass = 'podium-avatar-img') {
+        if (av && av.img) {
+            return `<img src="${escapeHtml(av.img)}" alt="${escapeHtml(av.nome)}" class="${sizeClass}" title="${escapeHtml(av.nome)}">`;
+        }
+        const inicial = escapeHtml((fallbackName || 'C').slice(0, 1).toUpperCase());
+        const fbClass = sizeClass === 'top3-avatar-img' ? 'top3-avatar-fallback' : 'podium-avatar podium-avatar--fallback';
+        return `<div class="${fbClass}">${inicial}</div>`;
+    }
+
+    function renderRanking(data) {
+        const motEl = document.getElementById('ranking-motivacao');
+        if (motEl && data.motivacao) motEl.textContent = data.motivacao;
+
+        const podiumEl = document.getElementById('ranking-top3-podium');
+        if (podiumEl && data.entradas) {
+            const top3 = data.entradas.slice(0, 3);
+            podiumEl.innerHTML = top3.map((ent) => {
+                const avHtml = renderAvatar(ent.avatar, ent.is_you ? data.display_name : ent.nome, 'top3-avatar-img');
+                const nome = ent.is_you ? data.display_name : ent.nome;
+                const crown = ent.posicao === 1 ? '<div class="top3-crown">👑</div>' : '';
+                const city = ent.cidade ? `<div class="top3-city">${escapeHtml(ent.cidade)}</div>` : '';
+                return `
+                    <div class="top3-card top3-pos-${ent.posicao} ${ent.is_you ? 'top3-you' : ''}">
+                        ${crown}
+                        <div class="top3-rank-num">#${ent.posicao}</div>
+                        ${avHtml}
+                        <div class="top3-name">${escapeHtml(nome)}</div>
+                        ${city}
+                        <div class="top3-pts">${ent.pontuacao} pts</div>
+                        <div class="top3-xp">⭐ ${ent.xp_total} XP</div>
+                        <div class="top3-since">Desde ${escapeHtml(ent.data_inicio || '')}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        let html = '';
+        if (!data.entradas || data.entradas.length === 0) {
+            html += `
+                <div class="rank-podium-item rank-item--player">
+                    <div class="podium-badge">1</div>
+                    <div class="podium-info"><div class="podium-name">Nenhum registro ainda</div></div>
+                    <div class="podium-score">0 pts</div>
+                </div>`;
+        } else {
+            data.entradas.forEach((ent) => {
+                const badgeClass = ent.posicao <= 5 ? `badge-pos-${ent.posicao}` : '';
+                const cidadeHtml = ent.cidade ? `<span class="podium-city">(${escapeHtml(ent.cidade)})</span>` : '';
+                const avHtml = renderAvatar(ent.avatar, ent.is_you ? data.display_name : ent.nome);
+                const metaHtml = `<div class="podium-meta"><span>⭐ ${ent.xp_total} XP</span><span>•</span><span>Desde ${escapeHtml(ent.data_inicio || '')}</span></div>`;
+                if (ent.is_you) {
+                    html += `
+                        <div class="rank-podium-item rank-item--you">
+                            <div class="podium-badge ${badgeClass}">${ent.posicao}</div>
+                            ${avHtml}
+                            <div class="podium-info">
+                                <div class="podium-name you-label">
+                                    Você · ${escapeHtml(data.display_name)} ${cidadeHtml}
+                                </div>
+                                ${metaHtml}
+                            </div>
+                            <div class="podium-score you-score">${ent.pontuacao} pts</div>
+                        </div>`;
+                } else {
+                    html += `
+                        <div class="rank-podium-item rank-item--player">
+                            <div class="podium-badge ${badgeClass}">${ent.posicao}</div>
+                            ${avHtml}
+                            <div class="podium-info">
+                                <div class="podium-name">
+                                    ${escapeHtml(ent.nome)} ${cidadeHtml}
+                                </div>
+                                ${metaHtml}
+                            </div>
+                            <div class="podium-score">${ent.pontuacao} pts</div>
+                        </div>`;
+                }
+            });
+        }
+
+        if (data.user_pos === null && data.show_in_ranking) {
+            const cidadeHtml = data.cidade ? `<span class="podium-city">(${escapeHtml(data.cidade)})</span>` : '';
+            const avHtml = renderAvatar(data.avatar, data.display_name);
+            const metaHtml = `<div class="podium-meta"><span>⭐ ${data.user_xp_atual} XP</span><span>•</span><span>Desde ${escapeHtml(data.data_inicio || '')}</span></div>`;
+            html += `
+                <div class="rank-podium-item rank-item--you">
+                    <div class="podium-badge">—</div>
+                    ${avHtml}
+                    <div class="podium-info">
+                        <div class="podium-name you-label">
+                            Você · ${escapeHtml(data.display_name)} ${cidadeHtml}
+                        </div>
+                        ${metaHtml}
+                    </div>
+                    <div class="podium-score you-score">${data.user_recorde} pts</div>
+                </div>`;
+        }
+
+        listEl.innerHTML = html;
+
+        const recEl = document.getElementById('metric-user-recorde');
+        const tempoEl = document.getElementById('metric-user-tempo');
+        const diasEl = document.getElementById('metric-user-dias');
+        const lvlEl = document.getElementById('metric-level-label');
+        const fillEl = document.getElementById('metric-progress-fill');
+
+        if (recEl) recEl.textContent = data.user_recorde;
+        if (tempoEl) tempoEl.textContent = data.user_melhor_tempo !== '—' ? `${data.user_melhor_tempo} s` : '—';
+        if (diasEl) diasEl.textContent = `${data.user_dias_seguidos} dias`;
+        if (lvlEl) lvlEl.textContent = `Nível ${data.user_nivel_num} · ${data.user_xp_atual} / ${data.user_xp_proximo} XP`;
+        if (fillEl) fillEl.style.width = `${data.user_progresso_pct}%`;
+    }
+
+    btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        btn.disabled = true;
+        btn.classList.add('is-loading');
+        if (btnText) btnText.textContent = 'Atualizando...';
+
+        try {
+            const url = `{% url 'api_ranking' %}?op={{ operacao_ativa|urlencode }}&modo={{ modo_ativo|urlencode }}&_=${Date.now()}`;
+            const resp = await fetch(url, { cache: 'no-store' });
+            const data = await resp.json();
+            if (data.ok) {
+                renderRanking(data);
+                if (btnText) btnText.textContent = 'Atualizado!';
+                setTimeout(() => {
+                    if (btnText) btnText.textContent = 'Atualizar Rank';
+                }, 1500);
+            }
+        } catch (err) {
+            console.error('Erro ao atualizar ranking:', err);
+            if (btnText) btnText.textContent = 'Tentar novamente';
+        } finally {
+            btn.classList.remove('is-loading');
+            btn.disabled = false;
+        }
+    });
+})();
+</script>
+{% endblock %}

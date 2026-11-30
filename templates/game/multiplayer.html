@@ -1,0 +1,108 @@
+{% extends 'game/base.html' %}
+{% load static %}
+{% block title %}Duelo Mental {{ modo_multi|upper }}{% endblock %}
+{% block body_class %}arena-shell-body{% endblock %}
+{% block content %}
+<div class="multi-container" data-modo="{{ modo_multi }}">
+    <!-- Header do Duelo -->
+    <div class="multi-header">
+        <a href="{% url 'home' %}" class="btn-back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <span>Voltar</span>
+        </a>
+        <div class="multi-title-box">
+            <h1 class="multi-title">⚔️ DUELO MENTAL {{ modo_multi|upper }}</h1>
+            <p class="multi-sub">Batalha de cálculo e reflexo (Teclado ou Toque na Tela)!</p>
+        </div>
+        <div class="multi-meta">
+            <span class="meta-tag">Meta: 10 Pontos</span>
+        </div>
+    </div>
+
+    <!-- Arena de Cálculo Compartilhado -->
+    <div class="multi-arena">
+        <div class="multi-calc-card" id="multi-calc-card">
+            <div class="multi-calc-label">QUEM CALCULAR PRIMEIRO GANHA O PONTO:</div>
+            <div class="multi-expressao" id="multi-expressao">Carregando...</div>
+            <div class="multi-dica" id="multi-dica">Preparem os dedos!</div>
+        </div>
+    </div>
+
+    <!-- Painéis dos Jogadores com Suporte a Toque Mobile e Teclado -->
+    <div class="multi-players-grid {% if modo_multi == 'x3' %}grid-x3{% endif %}">
+        <!-- Jogador 1 (Azul) -->
+        <div class="player-lane lane-p1" id="lane-p1">
+            <div class="player-lane-header">
+                <span class="p-avatar">P1</span>
+                <span class="p-name">Jogador 1</span>
+                <span class="p-score" id="score-p1">0</span>
+            </div>
+            <button type="button" class="btn-touch-buzzer buzzer-p1" onclick="ativarVezJogador('p1')">
+                <span class="buzzer-icon">⚡</span>
+                <span class="buzzer-text">Tocar ou Tecla <kbd class="kbd-p1">A</kbd></span>
+            </button>
+            <div class="p-input-wrap">
+                <input type="number" id="input-p1" class="p-input" placeholder="Resp..." disabled inputmode="numeric">
+                <button type="button" class="btn-confirm-resp confirm-p1" onclick="verificarRespostaDuelo('p1')">✓</button>
+            </div>
+        </div>
+
+        <!-- Jogador 2 (Dourado/Amarelo) -->
+        <div class="player-lane lane-p2" id="lane-p2">
+            <div class="player-lane-header">
+                <span class="p-avatar">P2</span>
+                <span class="p-name">Jogador 2</span>
+                <span class="p-score" id="score-p2">0</span>
+            </div>
+            <button type="button" class="btn-touch-buzzer buzzer-p2" onclick="ativarVezJogador('p2')">
+                <span class="buzzer-icon">⚡</span>
+                <span class="buzzer-text">Tocar ou Tecla <kbd class="kbd-p2">L</kbd></span>
+            </button>
+            <div class="p-input-wrap">
+                <input type="number" id="input-p2" class="p-input" placeholder="Resp..." disabled inputmode="numeric">
+                <button type="button" class="btn-confirm-resp confirm-p2" onclick="verificarRespostaDuelo('p2')">✓</button>
+            </div>
+        </div>
+
+        {% if modo_multi == 'x3' %}
+        <!-- Jogador 3 (Verde) -->
+        <div class="player-lane lane-p3" id="lane-p3">
+            <div class="player-lane-header">
+                <span class="p-avatar">P3</span>
+                <span class="p-name">Jogador 3</span>
+                <span class="p-score" id="score-p3">0</span>
+            </div>
+            <button type="button" class="btn-touch-buzzer buzzer-p3" onclick="ativarVezJogador('p3')">
+                <span class="buzzer-icon">⚡</span>
+                <span class="buzzer-text">Tocar ou Tecla <kbd class="kbd-p3">5</kbd></span>
+            </button>
+            <div class="p-input-wrap">
+                <input type="number" id="input-p3" class="p-input" placeholder="Resp..." disabled inputmode="numeric">
+                <button type="button" class="btn-confirm-resp confirm-p3" onclick="verificarRespostaDuelo('p3')">✓</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Overlay de Vitória -->
+    <div class="multi-winner-modal hidden" id="winner-modal">
+        <div class="winner-box">
+            <div class="winner-trophy">🏆</div>
+            <h2 class="winner-title" id="winner-title">JOGADOR 1 VENCEU!</h2>
+            <p class="winner-desc">Domínio absoluto do cálculo mental sob pressão!</p>
+            <div class="winner-actions">
+                <button class="btn btn-primary btn-xl" onclick="location.reload()">⚔️ Jogar Novamente</button>
+                <a href="{% url 'home' %}" class="btn btn-outline btn-xl">Voltar ao Painel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const MULTI_CONFIG = {
+    modo: "{{ modo_multi }}",
+    urlQuestao: "{% url 'api_questao' 'duelo' %}",
+};
+</script>
+<script src="{% static 'js/multiplayer.js' %}"></script>
+{% endblock %}

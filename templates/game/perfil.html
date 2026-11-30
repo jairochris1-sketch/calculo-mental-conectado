@@ -1,0 +1,253 @@
+{% extends 'game/base.html' %}
+{% block title %}Perfil{% endblock %}
+{% block nav_perfil %}active{% endblock %}
+{% block content %}
+<div class="perfil-container">
+    <div class="perfil-card">
+        <!-- Avatar e info -->
+        <div class="perfil-hero">
+            {% with av=profile.get_avatar %}
+            {% if av %}
+            <img src="{{ av.img }}" alt="{{ av.nome }}" class="perfil-avatar" style="object-fit:cover;padding:0;border:2.5px solid #facc15;">
+            {% else %}
+            <div class="perfil-avatar">{{ display_name|slice:":1"|upper }}</div>
+            {% endif %}
+            {% endwith %}
+            <div class="perfil-info">
+                <h1 class="perfil-nome">{{ display_name }}</h1>
+                <div class="perfil-xp">
+                    ⚡ {{ profile.xp_total }} XP total
+                    {% if profile.cidade %} · 📍 {{ profile.cidade }}{% endif %}
+                    {% if not profile.show_in_ranking %} · <span style="background:rgba(250,204,21,.22);color:#fde047;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;">🔒 Modo Estudo Privado</span>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Records -->
+        <div class="perfil-records">
+            <h2 class="section-title">🏆 Seus Recordes</h2>
+            <div class="records-grid">
+                <div class="record-item record-azul">
+                    <span class="record-icon">➕</span>
+                    <span class="record-nome">Soma</span>
+                    <span class="record-val">{{ profile.record_soma }}</span>
+                    <span class="record-nivel">Nível {{ profile.nivel_soma }}</span>
+                </div>
+                <div class="record-item record-vermelho">
+                    <span class="record-icon">➖</span>
+                    <span class="record-nome">Subtração</span>
+                    <span class="record-val">{{ profile.record_subtracao }}</span>
+                    <span class="record-nivel">Nível {{ profile.nivel_subtracao }}</span>
+                </div>
+                <div class="record-item record-verde">
+                    <span class="record-icon">✖️</span>
+                    <span class="record-nome">Multiplicação</span>
+                    <span class="record-val">{{ profile.record_multiplicacao }}</span>
+                    <span class="record-nivel">Nível {{ profile.nivel_multiplicacao }}</span>
+                </div>
+                <div class="record-item record-roxo">
+                    <span class="record-icon">➗</span>
+                    <span class="record-nome">Divisão</span>
+                    <span class="record-val">{{ profile.record_divisao }}</span>
+                    <span class="record-nivel">Nível {{ profile.nivel_divisao }}</span>
+                </div>
+                <div class="record-item record-dourado record-wide">
+                    <span class="record-icon">🎯</span>
+                    <span class="record-nome">Maratona de Cálculo</span>
+                    <span class="record-val">{{ profile.record_sobrevivencia }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Config de ranking e avatar -->
+        <div class="perfil-config">
+            <h2 class="section-title">⚙️ Personalizar Perfil &amp; Ranking</h2>
+            {% if salvo %}
+            <div style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:.65rem 1rem;border-radius:10px;font-weight:700;font-size:.9rem;margin-bottom:1rem;">
+                ✅ Alterações salvas com sucesso!
+            </div>
+            {% endif %}
+            {% if zerado %}
+            <div style="background:#dbeafe;border:1px solid #93c5fd;color:#1e40af;padding:.65rem 1rem;border-radius:10px;font-weight:700;font-size:.9rem;margin-bottom:1rem;">
+                🔄 Seus resultados foram zerados! Você pode recomeçar do zero.
+            </div>
+            {% endif %}
+            <form method="post" class="config-form">
+                {% csrf_token %}
+                <input type="hidden" name="avatar_id" id="perfil-avatar-id" value="{{ profile.get_avatar.id|default:'none' }}">
+
+                <div style="margin-bottom:1.1rem;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.5rem;flex-wrap:wrap;">
+                        <span style="font-size:.88rem;font-weight:700;color:#334155;">Avatar no Ranking (opcional):</span>
+                        <div style="display:flex;gap:.4rem;">
+                            <button type="button" id="btn-perfil-avatar-sem" style="
+                                background:{% if not profile.get_avatar %}#e2e8f0{% else %}#f1f5f9{% endif %};
+                                color:#334155;border:1.5px solid {% if not profile.get_avatar %}#0f172a{% else %}#cbd5e1{% endif %};
+                                border-radius:999px;padding:.25rem .7rem;font-size:.78rem;
+                                font-weight:700;cursor:pointer;font-family:inherit;
+                            ">👤 Manter inicial/foto</button>
+                            <button type="button" id="btn-perfil-avatar-rand" style="
+                                background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;
+                                border-radius:999px;padding:.25rem .75rem;font-size:.78rem;
+                                font-weight:700;cursor:pointer;font-family:inherit;
+                            ">🎲 Aleatório</button>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.55rem;max-width:360px;">
+                        {% for av in avatares %}
+                        <button type="button" class="perfil-av-btn {% if av.id == profile.get_avatar.id %}selected{% endif %}"
+                            data-avatar-id="{{ av.id }}" title="{{ av.nome }}" style="
+                            height:54px;border-radius:14px;border:2.5px solid {% if av.id == profile.get_avatar.id %}#0f172a{% else %}transparent{% endif %};
+                            background:{{ av.bg }};padding:2px;cursor:pointer;
+                            display:flex;align-items:center;justify-content:center;
+                            transition:transform .12s,border-color .12s;
+                        ">
+                            <img src="{{ av.img }}" alt="{{ av.nome }}" style="width:44px;height:44px;border-radius:50%;display:block;">
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin-bottom:1rem;">
+                    <input type="text" name="nome_exibicao" value="{{ profile.nome_exibicao }}" maxlength="60"
+                        placeholder="Seu nome no ranking"
+                        style="padding:.65rem .9rem;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem;">
+                    <input type="text" name="cidade" value="{{ profile.cidade }}" maxlength="80"
+                        placeholder="Sua cidade (Sergipe)"
+                        style="padding:.65rem .9rem;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem;">
+                </div>
+
+                <label class="check-label" style="display:flex;align-items:center;gap:.55rem;cursor:pointer;font-weight:700;color:#0f172a;">
+                    <input type="checkbox" name="show_in_ranking" style="width:18px;height:18px;accent-color:#1d4ed8;cursor:pointer;"
+                           {% if profile.show_in_ranking %}checked{% endif %}>
+                    <span>Aparecer no ranking público 🏆</span>
+                </label>
+                <small class="form-hint" style="display:block;margin-top:.35rem;color:#64748b;line-height:1.45;">
+                    Se desativado, seu perfil fica <strong>privado (Modo Estudo)</strong>: seu progresso, XP e revisões continuam sendo salvos normalmente, mas você não participa de competições nem aparece no ranking público.
+                </small>
+                <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Salvar Alterações</button>
+            </form>
+        </div>
+
+        <!-- Histórico -->
+        <div class="perfil-historico">
+            <h2 class="section-title">📊 Últimas partidas</h2>
+            {% if sessoes %}
+            <div class="historico-list">
+                {% for s in sessoes %}
+                <div class="historico-item">
+                    <span class="hist-op">
+                        {% if s.operacao == 'soma' %}➕{% elif s.operacao == 'subtracao' %}➖{% elif s.operacao == 'multiplicacao' %}✖️{% elif s.operacao == 'divisao' %}➗{% else %}🎯{% endif %}
+                        {% if s.operacao == 'sobrevivencia' %}Maratona de Cálculo{% else %}{{ s.operacao|title }}{% endif %}
+                    </span>
+                    <span class="hist-modo">{% if s.modo == 'brutal' %}Intensivo{% else %}{{ s.modo|title }}{% endif %}</span>
+                    <span class="hist-certas">✅ {{ s.total_certas }}</span>
+                    <span class="hist-xp">+{{ s.xp_ganho }} XP</span>
+                    {% if s.novo_recorde %}<span class="hist-record">🏆 Recorde!</span>{% endif %}
+                    <span class="hist-data">{{ s.created_at|date:"d/m H:i" }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-msg">Jogue sua primeira partida para ver o histórico! 🎯</p>
+            {% endif %}
+        </div>
+
+        <!-- Zerar resultados / Recomeçar -->
+        <div class="perfil-reset" style="margin-top:1.75rem;padding-top:1.25rem;border-top:1px solid #e2e8f0;">
+            <h2 class="section-title" style="color:#b91c1c;">🔄 Recomeçar do Zero</h2>
+            <p style="font-size:.88rem;color:#64748b;margin-bottom:.85rem;line-height:1.45;">
+                Zera apenas o <strong>seu</strong> XP, recordes, níveis, histórico de partidas e revisões pendentes. Seu nome, cidade e avatar são mantidos.
+            </p>
+            <div id="reset-trigger-wrap">
+                <button type="button" id="btn-abrir-reset" style="
+                    background:#fef2f2;color:#b91c1c;border:1.5px solid #fca5a5;
+                    border-radius:10px;padding:.55rem 1rem;font-size:.9rem;
+                    font-weight:700;cursor:pointer;font-family:inherit;
+                ">🗑️ Zerar meus resultados</button>
+            </div>
+            <form method="post" action="{% url 'perfil_zerar' %}" id="reset-confirm-form" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:12px;padding:.9rem 1rem;">
+                {% csrf_token %}
+                <p style="font-size:.88rem;font-weight:700;color:#991b1b;margin:0 0 .75rem 0;">
+                    Tem certeza? Essa ação não pode ser desfeita.
+                </p>
+                <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+                    <button type="submit" style="
+                        background:#dc2626;color:#fff;border:none;border-radius:8px;
+                        padding:.5rem .95rem;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;
+                    ">Sim, zerar tudo</button>
+                    <button type="button" id="btn-cancelar-reset" style="
+                        background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:8px;
+                        padding:.5rem .95rem;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit;
+                    ">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const btns = Array.from(document.querySelectorAll('.perfil-av-btn'));
+    const input = document.getElementById('perfil-avatar-id');
+    const randBtn = document.getElementById('btn-perfil-avatar-rand');
+    const semBtn = document.getElementById('btn-perfil-avatar-sem');
+    if (!btns.length || !input) return;
+
+    function limparAvatar() {
+        btns.forEach(b => {
+            b.classList.remove('selected');
+            b.style.borderColor = 'transparent';
+            b.style.transform = 'scale(1)';
+        });
+        input.value = 'none';
+        if (semBtn) {
+            semBtn.style.borderColor = '#0f172a';
+            semBtn.style.background = '#e2e8f0';
+        }
+    }
+
+    function selecionar(btn) {
+        btns.forEach(b => {
+            b.classList.remove('selected');
+            b.style.borderColor = 'transparent';
+            b.style.transform = 'scale(1)';
+        });
+        btn.classList.add('selected');
+        btn.style.borderColor = '#0f172a';
+        btn.style.transform = 'scale(1.06)';
+        input.value = btn.dataset.avatarId;
+        if (semBtn) {
+            semBtn.style.borderColor = '#cbd5e1';
+            semBtn.style.background = '#f1f5f9';
+        }
+    }
+
+    btns.forEach(b => b.addEventListener('click', () => selecionar(b)));
+    randBtn?.addEventListener('click', () => {
+        selecionar(btns[Math.floor(Math.random() * btns.length)]);
+    });
+    semBtn?.addEventListener('click', limparAvatar);
+})();
+
+(function () {
+    const btnAbrir = document.getElementById('btn-abrir-reset');
+    const btnCancelar = document.getElementById('btn-cancelar-reset');
+    const triggerWrap = document.getElementById('reset-trigger-wrap');
+    const confirmForm = document.getElementById('reset-confirm-form');
+    if (!btnAbrir || !confirmForm || !triggerWrap) return;
+
+    btnAbrir.addEventListener('click', () => {
+        triggerWrap.style.display = 'none';
+        confirmForm.style.display = 'block';
+    });
+    btnCancelar?.addEventListener('click', () => {
+        confirmForm.style.display = 'none';
+        triggerWrap.style.display = 'block';
+    });
+})();
+</script>
+{% endblock %}
+
